@@ -1,4 +1,4 @@
-# mkPyEdek – problemy do rozwiązania
+# Żmij (dawniej mkPyEdek) – problemy do rozwiązania
 
 **Wersja sprawdzana:** 1.0.8.0 · **Docelowy system:** Windows (aplikacja .exe, PyInstaller w trybie katalogu)
 **Metoda:** testy automatyczne w prawdziwym PyQt6/QScintilla (tryb offscreen), uruchamianie zapisanych plików przez Pythona, testy runnera F5 z atrapą `msvcrt`, budowanie próbne PyInstallerem 6.22, `pyflakes`. Wszystkie znaleziska poniżej są potwierdzone testem, chyba że zaznaczono inaczej.
@@ -171,6 +171,8 @@ Wrapper `select_all` **nie jest** nadmiarowy i powinien zostać. Sygnał `trigge
 
 - [ ] **Explorer `/select` ze spacjami w ścieżce** (Classroom, Gmail z załącznikiem) – sprawdzona tylko postać linii poleceń.
 - [ ] **Runner F5 z prawdziwym `msvcrt`**: program `import sys; sys.stdin.close(); 1/0` oraz program kończący się `exit()` – okno powinno czekać na klawisz.
-- [ ] **Podpowiedzi z bibliotek ucznia w zbudowanym .exe** (nowy skrypt `Budowanie_EXE_mkPyEdek.bat`): `import pygame` → `pygame.`; istnienie `dist\mkPyEdek\_internal\jedi\inference\compiled\subprocess\__main__.py`.
+- [ ] **Podpowiedzi z bibliotek ucznia w zbudowanym .exe** (skrypt `Budowanie_EXE_mkZmij.bat`): `import pygame` → `pygame.`; istnienie `dist\mkZmij\_internal\jedi\inference\compiled\subprocess\__main__.py`.
 - [ ] **Środowisko Jedi z launcherem `py.exe`** – autodetekcja w Windows wybiera najpierw `py`; działanie Jedi z launcherem nie było testowane.
 - [ ] **Wersja w `wersja.txt`** zgodna z `VERSION` w kodzie.
+- [ ] **Aktualizacja instalacji mkPyEdek instalatorem `Setup_Zmij.exe`** (wersja 3.0.0.0): program w `Program Files\mkPyEdek`, brak `mkPyEdek.exe` i starych skrótów „mkPyEdek”, nowe skróty „Żmij”; ustawienia przeniesione do `%USERPROFILE%\.mkZmij`.
+- [ ] **Nowa instalacja** na czystym komputerze trafia do `Program Files\Zmij`; polskie znaki w nazwie „Żmij” i w licencji wyświetlają się poprawnie w kreatorze instalacji.

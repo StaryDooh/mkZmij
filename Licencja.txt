@@ -1,12 +1,12 @@
-UMOWA LICENCYJNA OPROGRAMOWANIA mkPyEdek
+﻿UMOWA LICENCYJNA OPROGRAMOWANIA MKŻMIJ (dawniej mkPyEdek)
 
 Autor programu: Krzysztof Markowski
 
 1. POSTANOWIENIA OGÓLNE
-Niniejsza umowa licencyjna określa zasady korzystania z darmowego oprogramowania mkPyEdek. Instalacja i używanie programu oznacza akceptację poniższych warunków.
+Niniejsza umowa licencyjna określa zasady korzystania z darmowego oprogramowania mkŻmij. Instalacja i używanie programu oznacza akceptację poniższych warunków.
 
 2. LICENCJA NIEKOMERCYJNA
-Oprogramowanie mkPyEdek jest udostępniane całkowicie bezpłatnie do użytku niekomercyjnego, w tym edukacyjnego (szkoły, uczelnie, nauka własna) oraz osobistego. Zabrania się wykorzystywania programu w celach zarobkowych, jego odsprzedaży oraz włączania do płatnych pakietów oprogramowania bez wyraźnej zgody Autora.
+Oprogramowanie mkŻmij jest udostępniane całkowicie bezpłatnie do użytku niekomercyjnego, w tym edukacyjnego (szkoły, uczelnie, nauka własna) oraz osobistego. Zabrania się wykorzystywania programu w celach zarobkowych, jego odsprzedaży oraz włączania do płatnych pakietów oprogramowania bez wyraźnej zgody Autora.
 
 3. PRAWA AUTORSKIE
 Program pozostaje wyłączną własnością intelektualną Autora. Zabrania się modyfikowania, dekompilacji (inżynierii wstecznej) kodu wynikowego w celu przywłaszczenia sobie praw do programu.

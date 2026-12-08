@@ -1,8 +1,8 @@
-# mkPyEdek
+# mkŻmij 🐍
 
-**mkPyEdek** to darmowe narzędzie stworzone przez Krzysztofa Markowskiego, służące jako edytor dla początkujących programistów języka Python. Interfejs jest ograniczony do minimum, tak aby nie oszałamiać ilością narzędzi.
+**mkŻmij** (dawniej **mkPyEdek**) to darmowe narzędzie stworzone przez Krzysztofa Markowskiego, służące jako edytor dla początkujących programistów języka Python. Interfejs jest ograniczony do minimum, tak aby nie oszałamiać ilością narzędzi.
 
-Aktualna wersja: **2.0.3.0** – historia zmian znajduje się w pliku [CHANGELOG.md](CHANGELOG.md).
+Aktualna wersja: **3.0.0.0** – historia zmian znajduje się w pliku [CHANGELOG.md](CHANGELOG.md).
 
 Program przeznaczony jest dla systemu **Windows**.
 
@@ -12,14 +12,23 @@ Program przeznaczony jest dla systemu **Windows**.
 
 Aby korzystać z programu, nie musisz pobierać kodu źródłowego. Gotowy instalator znajdziesz w sekcji **Releases**:
 
-1. Przejdź do zakładki [Releases](https://github.com/StaryDooh/mkPyEdek/releases) (po prawej stronie ekranu).
-2. Pobierz najnowszą wersję instalatora: `mkPyEdek_Setup.exe`.
+1. Przejdź do zakładki [Releases](https://github.com/StaryDooh/mkZmij/releases) (po prawej stronie ekranu).
+2. Pobierz najnowszą wersję instalatora: `Setup_Zmij_vX.X.X.X.exe`.
 3. Uruchom pobrany plik i postępuj zgodnie z instrukcjami instalacji.
+
+### Aktualizacja z mkPyEdek
+mkŻmij to nowa nazwa programu **mkPyEdek** (od wersji 3.0.0.0). Wystarczy uruchomić `Setup_Zmij_vX.X.X.X.exe` na komputerze z zainstalowanym mkPyEdek:
+*   program zostanie zaktualizowany w dotychczasowym folderze (`Program Files\mkPyEdek`), a stare skróty „mkPyEdek” zostaną zastąpione nowymi: folder „mkŻmij” w menu Start i ikona „Żmij” na Pulpicie,
+*   ustawienia (motyw, lista ostatnich plików, wskazany interpreter) zostaną przeniesione automatycznie przy pierwszym uruchomieniu z folderu `.mkPyEdek` do `.mkZmij`.
+
+Nowe instalacje trafiają do folderu `Program Files\Zmij`.
+
+**Instalacja nienadzorowana** (np. w pracowni): `Setup_Zmij_vX.X.X.X.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
 
 ### Wymagania
 *   **System Windows.**
 *   **Zainstalowany Python 3** ([python.org/downloads](https://www.python.org/downloads/)). Edytor uruchamia programy za pomocą interpretera zainstalowanego w systemie.
-*   Przy instalacji Pythona warto zaznaczyć opcję **„Add python.exe to PATH”** – wtedy mkPyEdek wykryje go automatycznie.
+*   Przy instalacji Pythona warto zaznaczyć opcję **„Add python.exe to PATH”** – wtedy mkŻmij wykryje go automatycznie.
 *   Jeśli Python nie zostanie wykryty, program wyświetli okno z możliwością **wskazania pliku `python.exe`** lub przejścia do strony pobierania. Wskazany plik jest sprawdzany, czy rzeczywiście jest działającym interpreterem.
 
 ## ✨ Kluczowe funkcje
@@ -80,13 +89,13 @@ Aby korzystać z programu, nie musisz pobierać kodu źródłowego. Gotowy insta
 
 ## 🛠️ Rozwiązywanie problemów
 
-Ustawienia i pliki pomocnicze programu znajdują się w folderze użytkownika: `C:\Users\<nazwa_użytkownika>\.mkPyEdek\`
+Ustawienia i pliki pomocnicze programu znajdują się w folderze użytkownika: `C:\Users\<nazwa_użytkownika>\.mkZmij\`
 
 | Plik / folder | Zawartość |
 |---|---|
 | `config.json` | Ustawienia: motyw, ostatnie pliki, ostatni folder, ręcznie wskazany interpreter Pythona |
 | `config.json.bak` | Kopia uszkodzonego pliku ustawień (tworzona automatycznie; ustawienia, które dało się odczytać, zostają odzyskane) |
-| `app.log` | Dziennik błędów – przydatny przy zgłaszaniu problemu |
+| `app.log` | Dziennik błędów – przydatny przy zgłaszaniu problemu (starsze wpisy w `app.log.1` i `app.log.2`, łącznie do ok. 3 MB) |
 | `recovery\` | Kopie awaryjne kodu zapisane po nieoczekiwanym błędzie programu |
 
 *   **Po naciśnięciu F5 nic się nie dzieje lub konsola miga i znika** – błędna ścieżka do interpretera jest wykrywana i usuwana automatycznie. Jeśli problem nie ustępuje, zamknij program i usuń plik `config.json`; przy następnym uruchomieniu edytor ponownie wykryje Pythona.
@@ -99,14 +108,15 @@ Ustawienia i pliki pomocnicze programu znajdują się w folderze użytkownika: `
 Program jest udostępniany na zasadach **licencji niekomercyjnej**. 
 *   Dozwolony użytek osobisty i edukacyjny.
 *   Zakaz wykorzystania komercyjnego i odsprzedaży.
-*   Pełna treść umowy znajduje się w pliku [Licencja.txt](Licencja.txt).
+*   Pełna treść umowy znajduje się w pliku [LICENSE](LICENSE).
 
 ## 👤 Autor
 **Krzysztof Markowski**
-Jeśli masz pytania lub chcesz zgłosić błąd, możesz skontaktować się ze mną poprzez https://github.com/StaryDooh/mkPyEdek/issues (duży zielony przycisk "New issue" lub "Otwórz zgłoszenie").
+Jeśli masz pytania lub chcesz zgłosić błąd, możesz skontaktować się ze mną poprzez https://github.com/StaryDooh/mkZmij/issues (duży zielony przycisk "New issue" lub "Otwórz zgłoszenie").
 
 ---
 *Program dostarczany w stanie "takim, w jakim jest" (as is).*
 
 _______________________
 Krzysztof Markowski
+https://www.youtube.com/@StaryDooh

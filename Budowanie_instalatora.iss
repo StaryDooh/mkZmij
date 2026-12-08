@@ -1,38 +1,58 @@
+﻿; mkŻmij (dawniej mkPyEdek) – skrypt instalatora Inno Setup 6.1+
+; Plik zapisany w UTF-8 z BOM – wymagane, aby polskie znaki („Ż”) były poprawnie odczytane.
+
 ; Wersja pobierana automatycznie z zasobu wersji pliku .exe (nadanego przez wersja.txt
-; podczas budowania PyInstallerem) – nie trzeba jej już wpisywać ręcznie.
-#define MyAppExe "dist\mkPyEdek\mkPyEdek.exe"
+; podczas budowania PyInstallerem) – nie trzeba jej wpisywać ręcznie.
+; MyAppName      – pełna nazwa: kreator instalacji, „Aplikacje i funkcje”, folder w menu Start
+; MyShortcutName – krótka nazwa skrótów uruchamiających program (Pulpit, menu Start)
+#define MyAppName "mkŻmij"
+#define MyShortcutName "Żmij"
+#define MyAppExeName "mkZmij.exe"
+#define MyAppExe "dist\mkZmij\mkZmij.exe"
 #if !FileExists(AddBackslash(SourcePath) + MyAppExe)
-  #error Nie znaleziono dist\mkPyEdek\mkPyEdek.exe – najpierw uruchom Budowanie_EXE_mkPyEdek.bat
+  #error Nie znaleziono dist\mkZmij\mkZmij.exe – najpierw zbuduj program (Budowanie_EXE_mkZmij.bat)
 #endif
 #define MyAppVersion GetVersionNumbersString(AddBackslash(SourcePath) + MyAppExe)
 #if MyAppVersion == ""
-  #error Plik mkPyEdek.exe nie zawiera informacji o wersji – sprawdź wersja.txt
+  #error Plik mkZmij.exe nie zawiera informacji o wersji – sprawdź wersja.txt
 #endif
 
 [Setup]
-; Unikalny identyfikator aplikacji
+; Unikalny identyfikator aplikacji – NIE ZMIENIAĆ (ten sam co w mkPyEdek: mkŻmij aktualizuje
+; dotychczasowe instalacje mkPyEdek zamiast instalować się obok nich)
 AppId={{61000D35-DDAF-4F06-8104-0777F0173727}
-AppName=mkPyEdek
+AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-; Ta sama wersja we właściwościach pliku instalatora i w „Aplikacje i funkcje”
+AppVerName={#MyAppName} {#MyAppVersion}
 VersionInfoVersion={#MyAppVersion}
-AppVerName=mkPyEdek {#MyAppVersion}
 AppPublisher=Krzysztof Markowski
+AppPublisherURL=https://github.com/StaryDooh/mkZmij
+AppSupportURL=https://github.com/StaryDooh/mkZmij/issues
+AppUpdatesURL=https://github.com/StaryDooh/mkZmij/releases
 
-; Domyślny folder instalacji
-DefaultDirName={autopf}\mkPyEdek
-DefaultGroupName=mkPyEdek
+; Domyślny folder instalacji – tylko dla NOWYCH instalacji.
+; Aktualizacja mkPyEdek zostaje w dotychczasowym folderze (Program Files\mkPyEdek)
+; (domyślne UsePreviousAppDir=yes).
+DefaultDirName={autopf}\Zmij
+; Folder w menu Start zawsze „mkŻmij” – także przy aktualizacji (stare foldery usuwa [InstallDelete])
+DefaultGroupName={#MyAppName}
+UsePreviousGroup=no
 AllowNoIcons=yes
 
-; Wyświetlanie licencji podczas instalacji
+; Wyświetlanie licencji podczas instalacji (Licencja.txt w UTF-8 z BOM)
 LicenseFile=Licencja.txt
 
-; Gdzie ma zostać zapisany gotowy instalator
-OutputDir=GitHub
-OutputBaseFilename=mkPyEdek_v{#MyAppVersion}
+; Przy ręcznej kompilacji instalator trafia do folderu ze skryptem.
+; Budowanie_EXE_mkZmij.bat zastępuje to przez /O (buduje w C:\Temp\Zmij i kopiuje tutaj).
+OutputDir=.
+OutputBaseFilename=Setup_Zmij_v{#MyAppVersion}
 
-; Ikona instalatora
+; Ikona instalatora i deinstalatora (w „Aplikacje i funkcje”)
 SetupIconFile=ikona.ico
+UninstallDisplayIcon={app}\ikona.ico
+
+; Próbuje zamknąć uruchomiony edytor przed aktualizacją
+CloseApplications=yes
 
 ; Kompresja i wygląd
 Compression=lzma
@@ -43,18 +63,26 @@ WizardStyle=modern
 Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: checkablealone
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
-; --- Usunięto [InstallDelete] dla config.json (od wersji 2.0.x) ---
-; Program sam wykrywa i naprawia błędną konfigurację (zła ścieżka interpretera, uszkodzony plik),
-; a usuwanie config.json przy każdej aktualizacji kasowało uczniom listę ostatnich plików i motyw.
+; --- Sprzątanie po poprzedniej nazwie programu (mkPyEdek) ---
+; Przy aktualizacji starej instalacji zostałby stary plik .exe i skróty uruchamiające go
+; obok nowego mkZmij.exe. Na nowych komputerach tych plików nie ma – wpisy nic nie robią.
+; (config.json NIE jest usuwany: program sam wykrywa i naprawia błędną konfigurację,
+;  a ustawienia z %USERPROFILE%\.mkPyEdek przenosi przy pierwszym uruchomieniu.)
+[InstallDelete]
+Type: files; Name: "{app}\mkPyEdek.exe"
+; Stare foldery w menu Start: „mkPyEdek” (wersje 1.x–2.x) i „Żmij” (pierwsze kompilacje 3.0.0.0)
+Type: filesandordirs; Name: "{autoprograms}\mkPyEdek"
+Type: filesandordirs; Name: "{autoprograms}\Żmij"
+Type: files; Name: "{autodesktop}\mkPyEdek.lnk"
 
 [Files]
 ; 1. Główny plik wykonywalny
-Source: "dist\mkPyEdek\mkPyEdek.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "dist\mkZmij\mkZmij.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 ; 2. CAŁY KATALOG _internal wraz z podfolderami
-Source: "dist\mkPyEdek\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "dist\mkZmij\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; 3. Zasoby dodatkowe (Ikona i Licencja)
 Source: "ikona.ico"; DestDir: "{app}"; Flags: ignoreversion
@@ -62,12 +90,12 @@ Source: "Licencja.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; Skróty w Menu Start
-Name: "{group}\mkPyEdek"; Filename: "{app}\mkPyEdek.exe"; IconFilename: "{app}\ikona.ico"
-Name: "{group}\Licencja mkPyEdek"; Filename: "{app}\Licencja.txt"
-Name: "{group}\{cm:UninstallProgram,mkPyEdek}"; Filename: "{uninstallexe}"
+Name: "{group}\{#MyShortcutName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\ikona.ico"
+Name: "{group}\Licencja {#MyAppName}"; Filename: "{app}\Licencja.txt"
+Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 
 ; Skrót na pulpicie
-Name: "{autodesktop}\mkPyEdek"; Filename: "{app}\mkPyEdek.exe"; IconFilename: "{app}\ikona.ico"; Tasks: desktopicon
+Name: "{autodesktop}\{#MyShortcutName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\ikona.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\mkPyEdek.exe"; Description: "{cm:LaunchProgram,mkPyEdek}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
