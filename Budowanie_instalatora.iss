@@ -39,7 +39,7 @@ DefaultGroupName={#MyAppName}
 UsePreviousGroup=no
 AllowNoIcons=yes
 
-; Wyświetlanie licencji podczas instalacji (Licencja.txt w UTF-8 z BOM)
+; Wyświetlanie licencji podczas instalacji (GNU GPL v3 ze streszczeniem po polsku; UTF-8 z BOM)
 LicenseFile=Licencja.txt
 
 ; Przy ręcznej kompilacji instalator trafia do folderu ze skryptem.
@@ -84,9 +84,10 @@ Source: "dist\mkZmij\mkZmij.exe"; DestDir: "{app}"; Flags: ignoreversion
 ; 2. CAŁY KATALOG _internal wraz z podfolderami
 Source: "dist\mkZmij\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-; 3. Zasoby dodatkowe (Ikona i Licencja)
+; 3. Zasoby dodatkowe (ikona, licencja programu GNU GPL v3, licencje bibliotek)
 Source: "ikona.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Licencja.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Licencje_zewnetrzne.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; Skróty w Menu Start

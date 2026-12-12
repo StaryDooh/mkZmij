@@ -1,3 +1,18 @@
+# mkŻmij (dawniej mkPyEdek) – prosty edytor języka Python dla uczniów
+# Copyright (C) Krzysztof Markowski
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, version 3.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 import sys
 import os
 import re
@@ -715,7 +730,7 @@ class PythonEditor(QsciScintilla):
 # GŁÓWNA KLASA APLIKACJI
 # ─────────────────────────────────────────────────────────────────────────────
 class ZmijGUI(QMainWindow):
-    VERSION = "3.0.0.0"
+    VERSION = "3.1.0.0"
 
     def __init__(self, file_to_open=None):
         super().__init__()
@@ -725,6 +740,11 @@ class ZmijGUI(QMainWindow):
         self.last_dir = os.path.expanduser("~/Documents")
         self.last_search = ""
         self._original_encoding = 'utf-8'
+        # „Odcisk” pliku na dysku (czas modyfikacji, rozmiar) z chwili otwarcia / ostatniego zapisu.
+        # Pozwala wykryć zmianę pliku poza tym oknem (inne okno edytora, inny program, synchronizacja).
+        self._disk_stamp = None
+        self._disk_stamp_notified = None   # zmiana, o którą już zapytano (bez ponownego pytania)
+        self._checking_disk = False
 
         self.python_cmd = None
         self._manual_python_cmd = False
@@ -932,7 +952,94 @@ class ZmijGUI(QMainWindow):
             self._reload_recent_from_disk()
             if self.recent_files != before:
                 self.update_recent_menu()
+            # Sprawdzenie pliku po obsłudze zdarzenia – okno dialogowe nie może powstać w trakcie aktywacji
+            QTimer.singleShot(0, self._check_external_change)
         super().changeEvent(event)
+
+    # --- Wykrywanie zmian pliku poza tym oknem ---
+
+    @staticmethod
+    def _file_stamp(path):
+        """(czas modyfikacji w ns, rozmiar) pliku albo None, gdy pliku nie ma lub jest niedostępny."""
+        try:
+            st = os.stat(path)
+            return (st.st_mtime_ns, st.st_size)
+        except OSError:
+            return None
+
+    def _remember_disk_state(self):
+        """Zapamiętuje stan pliku na dysku po otwarciu lub zapisie."""
+        self._disk_stamp = self._file_stamp(self.current_file) if self.current_file else None
+        self._disk_stamp_notified = None
+
+    def _changed_on_disk(self):
+        """Zwraca aktualny odcisk pliku, jeśli plik istnieje i różni się od zapamiętanego, inaczej None."""
+        if not self.current_file or self._disk_stamp is None:
+            return None
+        current = self._file_stamp(self.current_file)
+        if current is None or current == self._disk_stamp:
+            return None   # brak zmian albo plik usunięty (zapis po prostu utworzy go ponownie)
+        return current
+
+    def _check_external_change(self):
+        """Po powrocie do okna: proponuje wczytanie pliku zmienionego poza tym oknem."""
+        if self._checking_disk or not self.isActiveWindow() or QApplication.activeModalWidget():
+            return
+        current = self._changed_on_disk()
+        if current is None or current == self._disk_stamp_notified:
+            return
+        self._checking_disk = True
+        try:
+            self._disk_stamp_notified = current
+            name = os.path.basename(self.current_file)
+            if self.editor.isModified():
+                text = (f"Plik „{name}” został zmieniony poza tym oknem (np. w innym oknie {APP_NAME} "
+                        "lub w innym programie), a w tym oknie masz niezapisane zmiany.\n\n"
+                        "Wczytać wersję z dysku? Zmiany z tego okna zostaną utracone.")
+                default = QMessageBox.StandardButton.No
+            else:
+                text = (f"Plik „{name}” został zmieniony poza tym oknem (np. w innym oknie {APP_NAME} "
+                        "lub w innym programie).\n\nWczytać aktualną wersję z dysku?")
+                default = QMessageBox.StandardButton.Yes
+            reply = QMessageBox.question(
+                self, "Plik zmieniony na dysku", text,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, default)
+            if reply == QMessageBox.StandardButton.Yes:
+                line, index = self.editor.getCursorPosition()
+                self.open_specific_file(self.current_file)
+                last = max(0, self.editor.lines() - 1)
+                line = min(line, last)
+                self.editor.setCursorPosition(line, min(index, len(self.editor.text(line))))
+                self.editor.ensureLineVisible(line)
+        finally:
+            self._checking_disk = False
+
+    def _confirm_overwrite_external_change(self):
+        """Przed zapisem: gdy plik zmienił się poza oknem, pyta, co zrobić.
+
+        Zwraca 'save' (zapisz), 'save_as' (zapisz pod inną nazwą) albo 'cancel'.
+        """
+        if self._changed_on_disk() is None:
+            return 'save'
+        msg_box = QMessageBox(self)
+        msg_box.setIcon(QMessageBox.Icon.Warning)
+        msg_box.setWindowTitle("Plik zmieniony na dysku")
+        msg_box.setText(
+            f"Plik „{os.path.basename(self.current_file)}” został zmieniony poza tym oknem "
+            f"(np. w innym oknie {APP_NAME} lub w innym programie) od chwili otwarcia lub ostatniego zapisu.\n\n"
+            "Zapisanie nadpisze tamte zmiany.")
+        btn_overwrite = msg_box.addButton("Nadpisz", QMessageBox.ButtonRole.DestructiveRole)
+        btn_save_as   = msg_box.addButton("Zapisz jako…", QMessageBox.ButtonRole.AcceptRole)
+        btn_cancel    = msg_box.addButton("Anuluj", QMessageBox.ButtonRole.RejectRole)
+        msg_box.setDefaultButton(btn_save_as)
+        msg_box.setEscapeButton(btn_cancel)
+        msg_box.exec()
+        clicked = msg_box.clickedButton()
+        if clicked == btn_overwrite:
+            return 'save'
+        if clicked == btn_save_as:
+            return 'save_as'
+        return 'cancel'
 
     def add_to_recent(self, file_path):
         file_path = os.path.abspath(file_path)
@@ -1366,6 +1473,7 @@ class ZmijGUI(QMainWindow):
             self.current_file = None
             self.editor.setModified(False)
             self._original_encoding = 'utf-8'
+            self._remember_disk_state()
             self.update_title()
 
     def open_file(self):
@@ -1444,6 +1552,7 @@ class ZmijGUI(QMainWindow):
                 self.editor.SendScintilla(QsciScintilla.SCI_EMPTYUNDOBUFFER)
                 self.current_file = file_path
                 self.editor.setModified(False)
+                self._remember_disk_state()
                 self.add_to_recent(file_path)
                 self.update_title()
             except Exception as e:
@@ -1463,6 +1572,13 @@ class ZmijGUI(QMainWindow):
 
     def save_file(self):
         if self.current_file:
+            # Plik zmieniony w innym oknie / programie – nie nadpisuj po cichu cudzej pracy
+            decision = self._confirm_overwrite_external_change()
+            if decision == 'cancel':
+                return False
+            if decision == 'save_as':
+                return self.save_as_file()
+
             original_enc = getattr(self, '_original_encoding', 'utf-8')
             if original_enc != 'utf-8':
                 reply = QMessageBox.question(
@@ -1485,6 +1601,7 @@ class ZmijGUI(QMainWindow):
                 # Zmiana kodowania dopiero po udanym zapisie – po błędzie pytanie padnie ponownie
                 self._original_encoding = 'utf-8'
                 self.editor.setModified(False)
+                self._remember_disk_state()
                 self.add_to_recent(self.current_file)
                 self.update_title()
                 return True
@@ -1542,13 +1659,15 @@ class ZmijGUI(QMainWindow):
 
         if dialog.exec() == QFileDialog.DialogCode.Accepted:
             file_name = dialog.selectedFiles()[0]
-            old_file = self.current_file
+            old_file, old_stamp = self.current_file, self._disk_stamp
             self.current_file = file_name
+            # Nadpisanie wybranego pliku potwierdzono już w oknie „Zapisz jako”
+            self._disk_stamp = None
 
             if self.save_file():
                 return True
             else:
-                self.current_file = old_file
+                self.current_file, self._disk_stamp = old_file, old_stamp
                 return False
 
         return False

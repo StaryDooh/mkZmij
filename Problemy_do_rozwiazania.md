@@ -1,178 +1,213 @@
-# Żmij (dawniej mkPyEdek) – problemy do rozwiązania
+# mkŻmij (dawniej mkPyEdek) – problemy do rozwiązania
 
-**Wersja sprawdzana:** 1.0.8.0 · **Docelowy system:** Windows (aplikacja .exe, PyInstaller w trybie katalogu)
-**Metoda:** testy automatyczne w prawdziwym PyQt6/QScintilla (tryb offscreen), uruchamianie zapisanych plików przez Pythona, testy runnera F5 z atrapą `msvcrt`, budowanie próbne PyInstallerem 6.22, `pyflakes`. Wszystkie znaleziska poniżej są potwierdzone testem, chyba że zaznaczono inaczej.
+**Wersja sprawdzana:** 3.0.0.0 (`mkZmij.py`), poprawki do 3.1.0.0 · **Testy na Windows:** 12.12.2026 (wersja 3.1.0.0) · **Docelowy system:** Windows (aplikacja .exe, PyInstaller w trybie katalogu)
+**Metoda:** analiza całego kodu oraz testy automatyczne w prawdziwym PyQt6 6.12 / QScintilla 2.14 (tryb offscreen, z wymuszonym rysowaniem okna tam, gdzie wynik zależy od kolorowania składni), uruchamianie programów przez runner F5 i porównanie z `python plik.py` (Python 3.13), `pyflakes` (bez uwag). Każde znalezisko jest potwierdzone testem, chyba że zaznaczono „analiza kodu”.
 
-Legenda: 🔴 błąd realny · 🟠 nieścisłość / błąd brzegowy · 🟡 bezpieczeństwo i odporność · ⚪ porządki w kodzie
+Legenda: 🔴 błąd realny · 🟠 nieścisłość / błąd brzegowy · 🟡 bezpieczeństwo i odporność · ⚪ porządki w kodzie · 💡 propozycja
 
 ---
 
-## Stan poprzednich poprawek (1.0.6.3 – 1.0.8.0)
+## Stan poprzedniej listy
 
-Cały zestaw testów regresji przechodzi na wersji 1.0.8.0 – żadna z wcześniejszych poprawek nie została zepsuta.
+Wszystkie problemy z poprzedniej listy (wersja 1.0.8.0) zostały rozwiązane w wersjach 1.0.8.1 – 2.0.8.0. Szczegóły są w `CHANGELOG.md`. W tej rundzie ponownie sprawdzono: kolejność i filtrowanie podpowiedzi, parowanie nawiasów przy polskich znakach, zapis atomowy i komunikat `sys.exit("…")` w runnerze. Wszystkie działają poprawnie.
 
-| # | Problem | Wersja | Test |
-|---|---|---|---|
-| 1 | Ctrl+Z po otwarciu pliku / „Nowy” przywracał poprzedni plik | 1.0.6.3 | ✔ |
-| 2 | Dublowanie nawiasów zamykających | 1.0.6.4 | ✔ |
-| 3 | F5 bez Pythona – mylący `TypeError` | 1.0.6.5 | ✔ |
-| 4 | Brak walidacji `python_cmd` (config, „Wskaż plik”, autodetekcja) | 1.0.6.6 | ✔ |
-| 5 | Filtr okna „Wskaż plik” | 1.0.6.7 | ✔ |
-| 6 | Zamknięcie programu w trakcie pracy Jedi | 1.0.6.8 | ✔ |
-| 7 | „Udostępnij w Classroom” ignorował wynik zapisu | 1.0.6.9 | ✔ |
-| 8 | Explorer nie zaznaczał pliku przy spacjach w ścieżce | 1.0.6.10 | ⚠ tylko linia poleceń – patrz „Do sprawdzenia na Windows” |
-| 9 | Style leksera w ciemnych motywach + lekser usuwany przez GC | 1.0.6.11 | ✔ |
-| 10 | Końce linii CRLF zamieniane po cichu na LF | 1.0.7.0 | ✔ |
-| 11 | Nieistniejący kodek `latin-2` (utrata danych), deklaracja `coding:` | 1.0.7.1 | ✔ |
-| 12 | Zaznaczanie linii z błędem składni | 1.0.7.2 | ✔ |
-| 13 | Znajdź / F3 / Zamień – niespójności | 1.0.7.3 | ✔ |
-| 14 | Gmail – długość kodu; długi kod jako załącznik | 1.0.7.4 | ✔ |
-| 15 | Runner F5 – zamknięte stdin | 1.0.7.5 | ✔ (atrapa `msvcrt`) |
-| 16 | Jedi nie znał bibliotek ucznia | 1.0.7.6 | ✔ (+ budowanie próbne PyInstallerem) |
-| 17 | Nachalne autouzupełnianie i parowanie cudzysłowów | 1.0.7.7 | ✔ 24/24 przypadki |
-| 18 | Brak komunikatu o nieistniejącym pliku | 1.0.8.0 | ✔ |
-
-> Uwaga do punktu 15: wbudowane w Pythona `exit()` **zamyka `sys.stdin`**. W wersjach sprzed 1.0.7.5 każdy program ucznia kończący się `exit()` zamykał okno konsoli natychmiast (bez szansy na przeczytanie wyniku). Poprawka 1.0.7.5 usuwa ten problem – test potwierdził, że okno teraz czeka.
+| Problem z poprzedniej listy | Rozwiązane w |
+|---|---|
+| Runner F5 połykał komunikat z `sys.exit("…")` | 1.0.8.1 |
+| Otwarcie i zapis pliku binarnego niszczył go | 1.0.8.2 |
+| Zapis pliku nie był atomowy | 1.0.8.3 |
+| Uszkodzony `config.json` kasował ustawienia | 2.0.1.0 |
+| Kolejność listy podpowiedzi (stałe i `_nazwy` na górze) | 2.0.2.0 |
+| Parowanie nawiasów przed istniejącym tekstem | 2.0.3.0 |
+| `shutil.which` sprawdzał bieżący katalog | 2.0.4.0 |
+| Dziennik rósł bez końca | 2.0.5.0 |
+| Adres `AccountChooser` w jednej stałej, wybór konta w Classroom | 2.0.6.0 |
+| Błędy przed utworzeniem okna były niewidoczne | 2.0.7.0 |
+| Dwa okna nadpisywały sobie `config.json` | 2.0.8.0 |
 
 ---
 
 ## 🔴 Błędy realne
 
-### ~~1. Runner F5 połyka komunikat z `sys.exit("…")`~~
+### ~~1. Ten sam plik w dwóch oknach – zapis jednego okna po cichu kasuje pracę drugiego~~
 
-> Rozwiązane w 1.0.8.1: runner wypisuje na stderr tekst przekazany do `sys.exit()` / `raise SystemExit(...)`, tak jak zwykły Python. Test porównawczy (9 wariantów: `sys.exit()`, `sys.exit(0)`, `sys.exit(3)`, `sys.exit("tekst")`, `sys.exit([lista])`, `raise SystemExit("…")`, `exit()`, zwykły program, błąd) – wyjście identyczne jak przy `python plik.py`.
+> Rozwiązane w 3.1.0.0: stan pliku (czas modyfikacji w ns + rozmiar) zapamiętywany przy otwarciu i zapisie. Przed zapisem (Ctrl+S, F5, zamykanie okna) przy zmianie na dysku pytanie „Nadpisz / Zapisz jako… / Anuluj”; po powrocie do okna propozycja wczytania aktualnej wersji (raz dla danej zmiany, przy niezapisanych zmianach domyślnie „Nie”). Plik usunięty z dysku jest zapisywany bez pytania. Test: 17/17 scenariuszy (dwa okna, inny program, F5, zamykanie, „Zapisz jako” anulowane, nowy plik zapisany na istniejący, plik usunięty, ścieżka przez aktywację okna).
 
-`except SystemExit: pass` ignoruje treść wyjątku. Zwykły Python wypisuje tekst przekazany do `sys.exit()` – w mkPyEdek uczeń nie widzi nic.
+Program pozwala otworzyć kilka okien, np. po ponownym dwukliku pliku w Eksploratorze. Edytor nie sprawdza, czy plik zmienił się na dysku od chwili otwarcia.
 
-Test – program `sys.exit("Program tylko dla osób od 13 lat.")`:
-
-| Uruchomienie | Wynik |
+| Krok | Treść pliku na dysku |
 |---|---|
-| `python plik.py` | `Program tylko dla osób od 13 lat.` (kod 1) |
-| mkPyEdek (F5) | tylko „Naciśnij Enter, aby zamknąć…” |
+| Okna A i B otwierają `zad.py` (`print(1)`) | `print(1)` |
+| A dopisuje linię i zapisuje | `print(1)` + linia z A |
+| B dopisuje linię i zapisuje – **bez żadnego ostrzeżenia** | `print(1)` + linia z B (praca z A przepadła) |
 
-Poprawka w tekście runnera (`_launch_process`):
+Ten sam scenariusz dotyczy pliku zmienionego w innym programie (Notatnik, IDLE) lub przez synchronizację Dysku Google albo OneDrive.
 
-```python
-"except SystemExit as e:\n"
-"    if e.code is not None and not isinstance(e.code, int):\n"
-"        print(e.code, file=sys.stderr)\n"
+Poprawka: zapamiętać czas modyfikacji i rozmiar pliku przy otwarciu i po każdym zapisie (`os.stat`). Przed zapisem porównać te dane z dyskiem i przy różnicy zapytać: „Plik został zmieniony poza edytorem. Nadpisać? / Zapisz jako… / Anuluj”. Opcjonalnie: to samo sprawdzenie przy powrocie do okna (`changeEvent` już istnieje) i propozycja ponownego wczytania pliku.
+
+### 2. Tab w pliku wciętym tabulatorami → `IndentationError` przy kodzie, który wygląda poprawnie
+
+Edytor zawsze wstawia 4 spacje (`setIndentationsUseTabs(False)`), a tabulator wyświetla jako 4 kolumny. Wiele plików od nauczyciela lub z Internetu (np. z Notepad++, gdzie tabulatory są domyślne) jest wciętych tabulatorami. Uczeń dopisuje linię w takim bloku i oba wcięcia **wyglądają identycznie**, ale Python liczy tabulator jako 8 kolumn:
+
+```
+if x:
+→   y = 1        ← tabulator (z pliku)
+    z = 2        ← 4 spacje (z klawisza Tab w edytorze)
 ```
 
-### ~~2. Otwarcie i zapis pliku binarnego niszczy go~~
+Wynik: `IndentationError: unindent does not match any outer indentation level`. Uczeń nie ma szans zobaczyć przyczyny.
 
-> Rozwiązane w 1.0.8.2: pliki z bajtem `0x00` w pierwszych 8 KB (PNG, ZIP, EXE, PYC…) są odrzucane komunikatem „Nieobsługiwany plik” – edytor, lista ostatnich i plik na dysku pozostają nienaruszone. Wyjątek: tekst UTF-16 z BOM (Notatnik → „Unicode”) jest wczytywany poprawnie i przy zapisie, po pytaniu, konwertowany do UTF-8. Pliki > 2 MB wymagają potwierdzenia (stała `LARGE_FILE_WARN_BYTES`).
-
-Filtr „Wszystkie pliki (*)” pozwala otworzyć dowolny plik. Od 1.0.7.1 kodowanie `iso-8859-2` przyjmuje każdy ciąg bajtów, więc np. obrazek PNG wczytuje się jako „tekst”. Przy zapisie pada tylko standardowe pytanie „Plik był oryginalnie zapisany w kodowaniu ISO-8859-2…” – po kliknięciu „Tak” plik zostaje zapisany w UTF-8 i **jest uszkodzony** (test: PNG po zapisie różni się od oryginału).
-
-Poprawka w `open_specific_file`, przed dekodowaniem:
-
-```python
-if b'\x00' in raw[:8192]:
-    QMessageBox.warning(self, "Nieobsługiwany plik",
-        f"Plik {os.path.basename(file_path)} nie jest plikiem tekstowym i nie może być edytowany.")
-    return
-```
-
-Warto też ostrzegać przy bardzo dużych plikach (np. > 2 MB) – edytor i Jedi zwalniają, a dla ucznia to prawie zawsze pomyłka.
+Poprawka: przy otwieraniu pliku wykryć styl wcięć. Jeśli wcięte linie zaczynają się od `\t`, ustawić `setIndentationsUseTabs(True)`, a przy nowym pliku wrócić do spacji. Warto też włączyć `setIndentationGuides(True)`. Zaawansowana opcja: przy otwarciu pliku z mieszanymi wcięciami zaproponować zamianę tabulatorów na 4 spacje.
 
 ---
 
 ## 🟠 Nieścisłości i błędy brzegowe
 
-### ~~3. Zapis pliku nie jest atomowy – błąd w trakcie zapisu niszczy pracę ucznia~~
+### 3. Komunikat błędu po F5 zawiera 5 linii „z wnętrza” edytora i nie ma kolorów
 
-> Rozwiązane w 1.0.8.3: funkcja `atomic_write_text()` (plik tymczasowy `~nazwa.*.tmp` w tym samym folderze → `fsync` → `os.replace`, do 5 prób przy chwilowej blokadzie przez antywirus/OneDrive, sprzątanie pliku tymczasowego przy błędzie). Używana dla plików ucznia i `config.json`. Testy: pełny dysk, błąd `fsync`, trwała i chwilowa blokada podmiany – oryginał zawsze nietknięty, brak pozostałości. W punkcie 4 pozostaje część „kopia `config.json.bak` przy błędzie odczytu”.
+Runner łapie wyjątek i wypisuje go przez `traceback.print_exc()`. Do śladu trafia ramka runnera i trzy ramki `runpy`, których przy `python plik.py` nie ma:
 
-`open(..., 'w')` najpierw czyści plik, a dopiero potem zapisuje treść. Test z symulowanym błędem zapisu (np. pełny dysk, zerwane połączenie z dyskiem sieciowym/OneDrive): komunikat „Nie można zapisać pliku” pojawia się poprawnie, ale na dysku zostaje **ucięty fragment** (`'y = 2\ny = '`) – poprzednia wersja pliku przepadła. W szkołach z dyskami sieciowymi (H:) to realne ryzyko.
-
-```python
-tmp = self.current_file + ".tmp"
-with open(tmp, 'w', encoding='utf-8', newline='') as f:
-    f.write(self.editor.text())
-    f.flush(); os.fsync(f.fileno())
-os.replace(tmp, self.current_file)      # atomowa podmiana; przy błędzie oryginał zostaje nietknięty
+```
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>                ← runner
+    runpy.run_path(path, run_name='__main__')
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path        ← wnętrze runpy
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\...\prog.py", line 4, in <module>          ← dopiero tu kod ucznia
 ```
 
-(Przy błędzie usunąć `.tmp` w `except`.) Ten sam wzorzec dla `config.json` – patrz punkt 4.
+Dla początkującego to szum, który odciąga uwagę od jego własnego błędu. Ustawione `PYTHON_COLORS=1` nic nie daje: `traceback.print_exc()` nie koloruje, kolory daje tylko domyślny `sys.excepthook` (Python 3.13+).
 
-### ~~4. Uszkodzony `config.json` kasuje ustawienia i listę ostatnich plików~~
-
-> Rozwiązane w 2.0.1.0: uszkodzony plik jest przenoszony do `config.json.bak` (wpis w `app.log`), a z jego treści odzyskiwane są kompletne ścieżki listy ostatnich, motyw, ostatni folder i interpreter. Wartości złego typu (np. nieznany motyw, liczba na liście plików) są pomijane pojedynczo. Zapis atomowy – od 1.0.8.3. Przetestowano 10 przypadków (ucięty plik, pusty, binarny, JSON innego typu, złe typy, ścieżki Windows z polskimi znakami).
-
-Test: ucięty plik konfiguracji (`{"recent_files": [...], "theme": "Ciemny", `). Po starcie: motyw „Jasny”, lista ostatnich pusta, a `config.json` zostaje od razu **nadpisany wartościami domyślnymi** (zapis wymusza `change_theme` przy starcie). Uczeń traci listę ostatnich plików i nie da się tego odtworzyć.
-
-Poprawka: przy błędzie odczytu zmienić nazwę pliku na `config.json.bak` (do diagnozy) i zapisywać konfigurację atomowo (jak w punkcie 3).
-
-### ~~5. Lista podpowiedzi zaczyna się od stałych i nazw z podkreśleniem~~
-
-> Rozwiązane w 2.0.2.0 (oba warianty): lista w kolejności Jedi (`SCI_AUTOCSETORDER = SC_ORDER_CUSTOM`), nazwy zaczynające się od `_` ukryte, dopóki uczeń sam nie zacznie pisać od `_`. Test: `os.` → `abc, abort, access…`; `moj_modul.` → `policz_srednia, Rysuj, STALA`; `os._` → nazwy prywatne; dopasowywanie podczas pisania i wstawianie Enterem działają.
-
-`showUserList(1, sorted(names))` sortuje alfabetycznie według kodów znaków: WIELKIE LITERY < `_` < małe litery. Test `os.`: Jedi zwraca `abc, abort, access, …`, a edytor pokazuje `CLD_CONTINUED, CLD_DUMPED, CLD_EXITED, …`; po `moj_modul.` pierwsze są `__doc__`, `__file__`, `__name__`. Dla początkującego to najmniej przydatne pozycje.
-
-Scintilla wymaga listy posortowanej (dopasowywanie podczas pisania), chyba że ustawi się własną kolejność. Do wyboru:
+Poprawka w tekście runnera (`_launch_process`). Obcina ramki do pierwszej z pliku ucznia i wypisuje błąd tak jak Python:
 
 ```python
-# a) ukryć nazwy prywatne/specjalne, chyba że uczeń sam zaczął od „_”
-if not word_part.startswith('_'):
-    names = [n for n in names if not n.startswith('_')]
-# b) zachować kolejność Jedi (najtrafniejsze na górze)
-self.SendScintilla(QsciScintilla.SCI_AUTOCSETORDER, QsciScintilla.SC_ORDER_CUSTOM)
+"except BaseException as e:\n"
+"    tb = e.__traceback__\n"
+"    target = os.path.normcase(os.path.abspath(path))\n"
+"    while tb is not None and os.path.normcase(os.path.abspath(tb.tb_frame.f_code.co_filename)) != target:\n"
+"        tb = tb.tb_next\n"
+"    if tb is not None:\n"
+"        e.__traceback__ = tb\n"
+"    sys.excepthook(type(e), e, e.__traceback__)\n"
 ```
 
-### ~~6. Parowanie nawiasów i cudzysłowów przed istniejącym tekstem~~
+Przetestowane: dzielenie przez zero, `IndexError` w module ucznia, `SyntaxError` w importowanym module, `EOFError` z `input()`, `KeyboardInterrupt`. W każdym przypadku wynik jest identyczny jak przy `python plik.py`, a przy `PYTHON_COLORS=1` pojawiają się kolory. `traceback` nie będzie już potrzebny w imporcie runnera.
 
-> Rozwiązane w 2.0.3.0: znak zamykający jest dostawiany tylko, gdy za kursorem jest koniec linii, odstęp albo jeden z `)]}:,;` (stała `_PAIR_ALLOWED_BEFORE`). W komentarzach i napisach nawiasy nie są parowane; wyjątek: `{` w f-stringu (także tuż przed zamykającym cudzysłowem). Test: 18/18 przypadków, regresja punktu 17 (nachalność) 24/24 – zmieniony jedyny przypadek „nawias w komentarzu” (teraz bez parowania, zgodnie z założeniem).
+### 4. Sprawdzanie składni wersją Pythona wbudowaną w .exe może zablokować poprawny kod
 
-Nawias/cudzysłów jest parowany zawsze, także tuż przed literą – typowa sytuacja przy poprawianiu kodu:
+`run_code` sprawdza składnię wbudowanym `compile()`, czyli Pythonem, którym zbudowano `mkZmij.exe`, a nie interpreterem ucznia. Jeśli uczeń ma nowszego Pythona niż ten użyty przy budowaniu, poprawny dla niego kod jest odrzucany i **nie da się go uruchomić**. Test (Python 3.13 jako wbudowany, kod dla 3.14):
 
-| Sytuacja | Wynik |
+| Kod (poprawny w Pythonie 3.14) | Wynik w edytorze |
 |---|---|
-| `print x`, kursor przed `x`, wpisanie `(` | `print (|)x` |
-| `s = abc`, kursor przed `abc`, wpisanie `"` | `s = "|"abc` |
-| w napisie `print("…")` wpisanie `:(` | `print(":()")` |
+| `except ValueError, TypeError:` | „multiple exception types must be parenthesized” |
+| `print(t"{x}")` (t-string) | „invalid syntax” |
 
-Poprawka: parować tylko, gdy znak za kursorem jest końcem linii, spacją albo jednym z `)]}:,;`; w napisach i komentarzach nie parować nawiasów (z wyjątkiem `{` w f-stringach).
+Na razie to rzadkie, ale ryzyko rośnie z każdym nowym wydaniem Pythona, a uczniowie instalują zwykle najnowszą wersję.
+
+Poprawka (do wyboru):
+- a) sprawdzać składnię interpreterem ucznia: `[python_cmd, "-c", "import sys; compile(open(sys.argv[1], encoding='utf-8').read(), sys.argv[1], 'exec')", plik]` po zapisie, z odczytem linii i kolumny z wyjścia; to dodatkowe ~50–100 ms;
+- b) przy błędzie składni pokazać obok przycisk „Uruchom mimo to”. Wtedy błąd zgłosi interpreter ucznia.
+
+### 5. „Zamień” (jedno wystąpienie) po „Znajdź” zamienia następne trafienie, a nie zaznaczone
+
+Uczeń szuka `a` (zaznaczone pierwsze wystąpienie), wybiera „Zamień” → „Nie” (tylko jedno). Wyszukiwanie zaczyna się od kursora, czyli od **końca zaznaczenia**, więc zamieniane jest drugie wystąpienie:
+
+```
+a = 1        a = 1          ← zaznaczone, ale niezmienione
+a = 2   →    b = 2          ← zamienione
+a = 3        a = 3
+```
+
+Poprawka w `replace_text`: jeśli zaznaczony tekst jest równy szukanemu, zamienić zaznaczenie, a w przeciwnym razie wyszukać. Przydałoby się też zaznaczenie kolejnego trafienia po zamianie, żeby kolejne Ctrl+H, a potem F3 dawały naturalny ciąg „zamień – następny”.
+
+### 6. Interpretera nie da się zmienić po pierwszym ustawieniu, a okno wyboru dopuszcza `pythonw.exe` *(analiza kodu)*
+
+- Okno „Brak interpretera Python” pojawia się tylko wtedy, gdy żaden Python nie został znaleziony. Jeśli autodetekcja wybierze nie ten interpreter (np. stary Python 3.8 w `PATH`, a uczeń instaluje biblioteki do 3.12), nie ma polecenia, żeby to zmienić. Program nie pokazuje też nigdzie, którego Pythona używa. Jedyne wyjście to ręczna edycja `config.json`.
+- Filtr `python*.exe py.exe` w oknie „Wskaż plik” pokazuje także `pythonw.exe`. `pythonw.exe --version` przechodzi walidację, ale program ucznia uruchomiony przez `pythonw.exe` nie ma konsoli: `print()` nic nie pokazuje, a `input()` kończy się błędem, którego nie widać.
+
+Poprawka: w menu „Uruchom” dodać pozycję „Wybierz interpreter Pythona…” (to samo okno co teraz) i pokazać wersję na pasku stanu, np. „Python 3.12.4”. `pythonw.exe` zamieniać na `python.exe` z tego samego folderu albo go odrzucać.
+
+### 7. Migracja ustawień z mkPyEdek powtarza się po każdym usunięciu `config.json`
+
+`_migrate_old_settings` kopiuje `%USERPROFILE%\.mkPyEdek\config.json` przy każdym starcie, gdy w `.mkZmij` nie ma konfiguracji. Typowa metoda „resetu” ustawień, czyli usunięcie `.mkZmij\config.json`, nie działa: test potwierdził, że stara konfiguracja wraca przy następnym uruchomieniu, razem z ewentualnym błędnym wpisem.
+
+Poprawka: po migracji (udanej lub nie) zapisać znacznik, np. plik `.mkZmij\migrated` albo klucz `"migrated_from": "mkPyEdek"` w konfiguracji, i nie migrować ponownie. Inna możliwość: migrować tylko wtedy, gdy folder `.mkZmij` został właśnie utworzony.
+
+### 8. Numery linii ucinane po powiększeniu (Ctrl+kółko myszy, Ctrl++)
+
+Szerokość marginesu jest liczona raz (`setMarginWidth(0, "00000")`) dla czcionki 12 pt. Po powiększeniu, np. przy pokazywaniu kodu na projektorze, numery się nie mieszczą. Test: 8 kroków powiększenia, margines 37 px, a potrzeba 58 px.
+
+Poprawka: przeliczać szerokość po zmianie powiększenia. QScintilla wysyła wtedy powiadomienie `SCN_ZOOM`, więc wystarczy podłączyć sygnał `SCN_ZOOM` i wywołać ponownie `setMarginWidth(0, "00000")`.
 
 ---
 
 ## 🟡 Bezpieczeństwo i odporność
 
-- ~~**`shutil.which` w Windows sprawdza też bieżący katalog** (zgodnie z dokumentacją Pythona – chyba że ustawiona jest zmienna `NoDefaultCurrentDirectoryInExePath`). Jeśli edytor zostanie uruchomiony z folderu ucznia (np. przez „Otwórz za pomocą”), podrzucony tam `python.exe` może zostać wybrany jako interpreter. `_is_valid_python` nie chroni – wystarczy, że program wypisze tekst zaczynający się od „Python”. Poprawka: odrzucać trafienia leżące w `os.getcwd()` albo szukać tylko w katalogach z `PATH`.~~ – **rozwiązane w 2.0.4.0:** `_which_in_path()` szuka wyłącznie w katalogach z `PATH`, pomija bieżący katalog, wpisy względne (`.`) i puste; `shutil` nie jest już używany.
-- ~~**Log rośnie bez końca** (`filemode='a'`) – `logging.handlers.RotatingFileHandler(LOG_FILE, maxBytes=1_000_000, backupCount=2, encoding='utf-8')`.~~ – **rozwiązane w 2.0.5.0:** `RotatingFileHandler` (1 MB × 3 pliki, `delay=True`); stary, duży `app.log` jest rotowany przy pierwszym wpisie.
-- ~~**`AccountChooser` jest nieudokumentowanym adresem Google**~~ – **rozwiązane w 2.0.6.0:** adres w jednej stałej `GOOGLE_ACCOUNT_CHOOSER` (ustawienie `None` wyłącza wybór konta – Gmail i Classroom otwierają się bezpośrednio); wybór konta działa teraz także przy „Udostępnij w Classroom”.
-  - *Świadomie pozostawione (decyzja autora):* krótki kod nadal trafia w treści wiadomości do adresu URL, a więc do historii przeglądarki.
-- ~~**Błędy przed utworzeniem okna są niewidoczne.** W .exe budowanym z `--noconsole` wyjątek przy `os.makedirs(USER_DIR)` lub `logging.basicConfig` (np. problem z profilem mobilnym) zatrzymuje program bez żadnego komunikatu. *(Nie testowane – analiza kodu.)*~~ – **rozwiązane w 2.0.7.0:** obsługa błędów startu instalowana przed importem bibliotek zewnętrznych (systemowe okno `MessageBoxW` + wpis w `app.log`); folder ustawień z rezerwą (`%USERPROFILE%\.mkPyEdek` → `%LOCALAPPDATA%\mkPyEdek` → folder tymczasowy) i ostrzeżeniem w oknie; dziennik nie blokuje startu.
-- ~~**Dwa okna edytora nadpisują sobie `config.json`** – ostatnio zamknięte wygrywa (lista ostatnich plików z drugiego okna znika). *(Analiza kodu.)*~~ – **rozwiązane w 2.0.8.0:** lista ostatnich plików odświeżana z dysku przed każdą zmianą i zapisem oraz po przejściu do okna; interpreter wskazany w innym oknie nie jest kasowany; porównanie ścieżek bez rozróżniania wielkości liter (`os.path.normcase`). Motyw i ostatni folder – obowiązuje ostatnia zmiana.
+Brak nowych problemów. Pozostaje jedna świadoma decyzja autora: krótki kod wysyłany przez Gmail trafia w treści adresu URL, a więc do historii przeglądarki.
 
 ---
 
 ## ⚪ Nadmiarowy kod i porządki
 
-- **Kod dla macOS i Linuksa jest martwy** (program działa tylko w Windows): gałęzie `Darwin`/`else` w `_launch_process` (~30 linii, w tym plik tymczasowy `.sh` i AppleScript), w `_reveal_in_file_manager`, w `_detect_python` i w filtrze „Wskaż plik”. Po ich usunięciu znika też potrzeba importu `shlex`, `tempfile`, `stat` i większości wywołań `platform.system()`.
-- **Nieużywany `import time`** (potwierdza `pyflakes`).
-- **Motywy zdefiniowane w dwóch miejscach**: `apply_theme` i `apply_ui_theme`, do tego lista `is_dark` wpisana na sztywno. Jeden słownik `THEMES` z kompletem kolorów usunie duplikację i ryzyko rozjazdu.
-- **Motyw nakładany dwa razy przy starcie** (`PythonEditor.__init__` → „Jasny”, potem `change_theme`), a `change_theme` przy każdym starcie zapisuje `config.json` (to właśnie powoduje nadpisanie uszkodzonej konfiguracji z punktu 4).
-- **Nadmiarowe zapisy:** każdy zapis pliku zapisuje też `config.json` (`add_to_recent`); F5 na nowym pliku zapisuje plik i konfigurację dwukrotnie (`save_as_file` + `save_file`) – test: 2 zapisy `config.json` na jedno F5.
-- `lexer.setDefaultFont(font)` jest zbędne od 1.0.6.11 (baza `lexer.setFont(font)` dla wszystkich stylów); w słowniku `styles` czcionkę wystarczy podawać tylko dla stylów pogrubionych.
-- `getattr(self, '_original_encoding', 'utf-8')` – zbędne, atrybut jest zawsze ustawiany w `__init__`.
-- Zbędne nawiasy w `key_text == '.' or (key_text.isalnum() or key_text == '_')`.
-- Lepiej przekazywać `line` i `index` w sygnale `result_ready` niż odczytywać je przez `self.sender()`.
+Pozostałe z poprzedniej listy (nadal aktualne):
+
+- **Kod dla macOS i Linuksa jest martwy**: gałęzie `Darwin`/`else` w `_launch_process` (~30 linii, w tym ponowny `import tempfile, stat` wewnątrz funkcji), w `_reveal_in_file_manager` (także jej opis), w `_detect_python` i w filtrze „Wskaż plik”. Po usunięciu niepotrzebny będzie import `shlex` i większość wywołań `platform.system()`.
+- **Motywy zdefiniowane w dwóch miejscach**: `apply_theme` i `apply_ui_theme`, plus lista `is_dark` wpisana na sztywno. Jeden słownik `THEMES` z kompletem kolorów usunie duplikację.
+- **Motyw nakładany dwa razy przy starcie** (`PythonEditor.__init__` → „Jasny”, potem `change_theme`). `change_theme` przy każdym starcie zapisuje też `config.json`.
+- **Nadmiarowe zapisy**: każdy zapis pliku zapisuje też `config.json` (`add_to_recent`). F5 na nowym pliku zapisuje plik i konfigurację dwukrotnie (`save_as_file` + `save_file`).
+- `lexer.setDefaultFont(font)` jest zbędne (baza `lexer.setFont(font)` dla wszystkich stylów).
+- `getattr(self, '_original_encoding', 'utf-8')` w `save_file`: atrybut jest zawsze ustawiany w `__init__`.
+- Zbędne nawiasy: `key_text == '.' or (key_text.isalnum() or key_text == '_')`.
+- Lepiej przekazywać `line` i `index` w sygnale `result_ready` niż odczytywać wątek przez `self.sender()`.
 - `except Exception` w `resource_path` lepiej zawęzić do `AttributeError`.
-- `_context_at_cursor` na końcu pliku buduje cały tekst (`self.text()[-1:]`) przy każdym naciśnięciu klawisza – wystarczy `SendScintilla(SCI_GETCHARAT, pos - 1)`. Wpływ na wydajność pomijalny (zmierzone: < 1 ms na plik 20 000 linii), ale to prosta zmiana.
-- **Lista ostatnich plików:** pokazuje tylko nazwę (dwa `main.py` z różnych folderów są nie do odróżnienia – warto dodać tooltip z pełną ścieżką); porównanie ścieżek rozróżnia wielkość liter, a Windows nie (`os.path.normcase` przy porównaniu).
-- Domyślny folder `~/Documents` może nie istnieć przy przekierowaniu do OneDrive (`OneDrive\Dokumenty`) – lepiej `QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)`.
+- `_context_at_cursor` na końcu pliku buduje cały tekst (`self.text()[-1:]`); wystarczy `SendScintilla(SCI_GETCHARAT, pos - 1)`.
+- **Lista ostatnich plików** pokazuje tylko nazwę. Dwa pliki `main.py` z różnych folderów są nie do odróżnienia, więc warto dodać podpowiedź z pełną ścieżką (`action.setToolTip(path)` + `recent_menu.setToolTipsVisible(True)`).
+- Domyślny folder `~/Documents` może nie istnieć przy przekierowaniu do OneDrive (`OneDrive\Dokumenty`). Lepiej użyć `QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)`.
+
+Nowe:
+
+- **Akcje listy ostatnich plików nie są usuwane.** `update_recent_menu` tworzy nowe obiekty `QAction` z rodzicem `self`, a `recent_menu.clear()` usuwa je tylko z menu, nie z pamięci. Test: po 200 zapisach okno ma 241 akcji zamiast 41, a przy pełnej liście 10 plików przybywa 10 akcji na każdy zapis. Skutek przy jednej lekcji jest pomijalny, ale poprawka jest prosta: tworzyć akcje z rodzicem `self.recent_menu`, wtedy `clear()` je usuwa.
+- `import time` jest teraz używany (`atomic_write_text`), więc punkt o nieużywanym imporcie z poprzedniej listy jest nieaktualny.
 
 Wrapper `select_all` **nie jest** nadmiarowy i powinien zostać. Sygnał `triggered` przekazuje `checked=False`, więc bezpośrednie podpięcie `editor.selectAll` odznaczałoby tekst zamiast go zaznaczać.
 
 ---
 
+## 💡 Propozycje dla ucznia (nie są błędami)
+
+- **Backspace we wcięciu usuwa jedną spację**, a nie cały poziom: z 8 spacji robi się 7 i wcięcie się rozjeżdża. `setBackspaceUnindents(True)` cofa o cały poziom (8 → 4). Przetestowane.
+- **Podświetlanie pary nawiasów**: obecnie wyłączone (`NoBraceMatch`). `setBraceMatching(QsciScintilla.BraceMatch.SloppyBraceMatch)` pokazuje, który nawias zamyka który, co bardzo pomaga przy błędach „'(' was never closed”.
+- **Ostrzeżenie przy zapisie pliku o nazwie modułu standardowego** (`random.py`, `turtle.py`, `math.py`…) z pomocą `sys.stdlib_module_names`. To częsty błąd w szkole: `import random` importuje wtedy plik ucznia. Python 3.13+ podpowiada to w komunikacie błędu, starsze wersje nie.
+- Automatyczne wcięcie po dwukropku **działa**: QScintilla robi je sama, gdy linia jest już pokolorowana. W testach bez rysowania okna wyglądało na wyłączone, więc nie ma potrzeby go dopisywać.
+
+---
+
+## Sprawy projektu (poza kodem)
+
+- ~~**Licencja niezgodna z PyQt6/QScintilla (GPL v3)**~~ – **rozwiązane w 3.0.0.0:** program na licencji GNU GPL v3 (`LICENSE`, `Licencja.txt` ze streszczeniem po polsku i dodatkowymi warunkami z punktu 7: oznaczanie zmienionych wersji, brak praw do nazwy i ikony), licencje bibliotek w `Licencje_zewnetrzne.txt`, nagłówek licencji w `mkZmij.py`. Repozytorium `mkZmij` będzie publiczne – kod źródłowy jest dostępny, jak wymaga GPL.
+- [ ] Po upublicznieniu repozytorium: sprawdzić, czy GitHub rozpoznał licencję (etykieta „GPL-3.0” na stronie repozytorium) i czy w wydaniu (Release) jest instalator.
+
+---
+
 ## Do sprawdzenia na Windows (nie dało się przetestować w tym środowisku)
 
-- [ ] **Explorer `/select` ze spacjami w ścieżce** (Classroom, Gmail z załącznikiem) – sprawdzona tylko postać linii poleceń.
-- [ ] **Runner F5 z prawdziwym `msvcrt`**: program `import sys; sys.stdin.close(); 1/0` oraz program kończący się `exit()` – okno powinno czekać na klawisz.
-- [ ] **Podpowiedzi z bibliotek ucznia w zbudowanym .exe** (skrypt `Budowanie_EXE_mkZmij.bat`): `import pygame` → `pygame.`; istnienie `dist\mkZmij\_internal\jedi\inference\compiled\subprocess\__main__.py`.
-- [ ] **Środowisko Jedi z launcherem `py.exe`** – autodetekcja w Windows wybiera najpierw `py`; działanie Jedi z launcherem nie było testowane.
-- [ ] **Wersja w `wersja.txt`** zgodna z `VERSION` w kodzie.
-- [ ] **Aktualizacja instalacji mkPyEdek instalatorem `Setup_Zmij.exe`** (wersja 3.0.0.0): program w `Program Files\mkPyEdek`, brak `mkPyEdek.exe` i starych skrótów „mkPyEdek”, nowe skróty „Żmij”; ustawienia przeniesione do `%USERPROFILE%\.mkZmij`.
-- [ ] **Nowa instalacja** na czystym komputerze trafia do `Program Files\Zmij`; polskie znaki w nazwie „Żmij” i w licencji wyświetlają się poprawnie w kreatorze instalacji.
+- [ ] **Explorer `/select` ze spacjami w ścieżce** (Classroom, Gmail z załącznikiem); sprawdzona tylko postać linii poleceń.
+- [ ] **Runner F5 z prawdziwym `msvcrt`**: program `import sys; sys.stdin.close(); 1/0` oraz program kończący się `exit()`. Okno powinno czekać na klawisz.
+- [ ] **Podpowiedzi z bibliotek ucznia w zbudowanym .exe**: `import pygame` → `pygame.`. Sprawdzić istnienie `dist\mkZmij\_internal\jedi\inference\compiled\subprocess\__main__.py`.
+- [ ] **Środowisko Jedi z launcherem `py.exe`**: autodetekcja w Windows wybiera najpierw `py`, a działanie Jedi z launcherem nie było testowane.
+- [ ] **`pythonw.exe` wskazany w oknie „Wskaż plik”**: potwierdzić opis z punktu 6.
+
+## Potwierdzone na Windows (12.12.2026, wersja 3.1.0.0)
+
+- [x] **Budowanie skryptem `Budowanie_EXE_mkZmij.bat`**: instalator powstaje w `C:\Temp\Zmij`, jest kopiowany do folderu projektu, a `C:\Temp\Zmij` jest usuwany.
+- [x] **Aktualizacja instalacji mkPyEdek** instalatorem `Setup_Zmij_v3.1.0.0.exe`:
+  - program zostaje w `Program Files\mkPyEdek`, `mkPyEdek.exe` jest usunięty;
+  - w menu Start jest folder „mkŻmij” ze skrótem „Żmij”, a stare foldery „mkPyEdek” i „Żmij” zniknęły;
+  - na Pulpicie jest skrót „Żmij”;
+  - ustawienia zostały przeniesione do `%USERPROFILE%\.mkZmij`.
+- [x] **Nowa instalacja** na czystym komputerze trafia do `Program Files\Zmij`. „mkŻmij” w tytule okna, kreatorze instalacji i „Aplikacjach i funkcjach” oraz polskie znaki w licencji wyświetlają się poprawnie.
+- [x] **Licencja w instalatorze**: strona licencji pokazuje streszczenie po polsku i tekst GPL; w folderze programu są `Licencja.txt` i `Licencje_zewnetrzne.txt`.
+- [x] **Plik zmieniony poza oknem (3.1.0.0)**: dwa okna z tym samym plikiem, zapis w jednym → przejście do drugiego pokazuje propozycję wczytania; zapis w drugim pyta „Nadpisz / Zapisz jako… / Anuluj”. To samo po zmianie pliku w Notatniku oraz na Dysku Google.
+- [x] **Nowa ikona**: wygląd w menu Start, na pasku zadań i na Pulpicie przy skalowaniu 100% i 150%.

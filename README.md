@@ -2,7 +2,7 @@
 
 **mkŻmij** (dawniej **mkPyEdek**) to darmowe narzędzie stworzone przez Krzysztofa Markowskiego, służące jako edytor dla początkujących programistów języka Python. Interfejs jest ograniczony do minimum, tak aby nie oszałamiać ilością narzędzi.
 
-Aktualna wersja: **3.0.0.0** – historia zmian znajduje się w pliku [CHANGELOG.md](CHANGELOG.md).
+Aktualna wersja: **3.1.0.0** – historia zmian znajduje się w pliku [CHANGELOG.md](CHANGELOG.md).
 
 Program przeznaczony jest dla systemu **Windows**.
 
@@ -64,6 +64,7 @@ Nowe instalacje trafiają do folderu `Program Files\Zmij`.
 
 ### Bezpieczeństwo pracy
 *   **Bezpieczny zapis:** plik jest najpierw zapisywany w kopii tymczasowej, a dopiero potem podmieniany. Błąd zapisu (pełny dysk, utrata połączenia z dyskiem sieciowym lub OneDrive) nie niszczy poprzedniej wersji pliku.
+*   **Plik zmieniony poza edytorem:** jeśli ten sam plik został w międzyczasie zapisany w innym oknie mkŻmij lub w innym programie, edytor nie nadpisze go po cichu – przed zapisem zapyta, czy nadpisać, zapisać pod inną nazwą, czy anulować, a po powrocie do okna zaproponuje wczytanie aktualnej wersji.
 *   **Ochrona przed utratą zmian:** pytanie o zapis niezapisanych zmian oraz automatyczna kopia awaryjna kodu w razie nieoczekiwanego błędu programu.
 *   **Kodowanie znaków:** obsługa plików UTF-8, Windows-1250, ISO-8859-2 i UTF-16 (np. z Notatnika) bez utraty polskich znaków; przed zapisem w UTF-8 program pyta o zgodę i poprawia deklarację `# -*- coding: … -*-`.
 *   **Końce linii Windows (CRLF)** są zachowywane.
@@ -105,17 +106,20 @@ Ustawienia i pliki pomocnicze programu znajdują się w folderze użytkownika: `
 *   **Zgłaszając błąd**, dołącz opis kroków, które do niego prowadzą, oraz – jeśli to możliwe – zawartość pliku `app.log`.
 
 ## 📄 Licencja
-Program jest udostępniany na zasadach **licencji niekomercyjnej**. 
-*   Dozwolony użytek osobisty i edukacyjny.
-*   Zakaz wykorzystania komercyjnego i odsprzedaży.
-*   Pełna treść umowy znajduje się w pliku [LICENSE](LICENSE).
+mkŻmij jest **wolnym oprogramowaniem** na licencji **GNU General Public License v3** (GNU GPL v3).
+*   Program można bezpłatnie używać w dowolnym celu, kopiować i przekazywać innym.
+*   Kod źródłowy jest dostępny w tym repozytorium.
+*   Zmienione wersje można rozpowszechniać tylko na tej samej licencji, z kodem źródłowym i wyraźnym oznaczeniem, że są zmienione; nie mogą używać nazwy „mkŻmij” ani ikony programu.
+*   Pełny tekst licencji: [LICENSE](LICENSE); streszczenie po polsku i spis bibliotek: [Licencja.txt](Licencja.txt).
+
+Program korzysta z bibliotek: PyQt6 i QScintilla (Riverbank Computing, GPL v3), Qt 6 (LGPL v3), Jedi i parso (MIT) oraz Pythona (PSF). Ich licencje znajdują się w pliku [Licencje_zewnetrzne.txt](Licencje_zewnetrzne.txt).
 
 ## 👤 Autor
 **Krzysztof Markowski**
 Jeśli masz pytania lub chcesz zgłosić błąd, możesz skontaktować się ze mną poprzez https://github.com/StaryDooh/mkZmij/issues (duży zielony przycisk "New issue" lub "Otwórz zgłoszenie").
 
 ---
-*Program dostarczany w stanie "takim, w jakim jest" (as is).*
+*Program dostarczany w stanie "takim, w jakim jest" (as is), bez jakiejkolwiek gwarancji – zob. punkty 15 i 16 licencji GNU GPL v3.*
 
 _______________________
 Krzysztof Markowski

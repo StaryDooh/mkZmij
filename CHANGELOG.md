@@ -1,8 +1,15 @@
 # Changelog – mkŻmij (dawniej mkPyEdek)
 
+## [3.1.0.0]
+
+### Naprawione (Fixed)
+- **Ten sam plik w dwóch oknach (lub zmieniony w innym programie):** zapis w jednym oknie nie kasuje już po cichu pracy zapisanej w drugim. Edytor zapamiętuje stan pliku na dysku przy otwarciu i zapisie; jeśli plik zmienił się w międzyczasie (inne okno mkŻmij, Notatnik, IDLE, synchronizacja Dysku Google / OneDrive), przed zapisem – także przy F5 i przy zamykaniu okna – pyta: „Nadpisz”, „Zapisz jako…” lub „Anuluj”.
+- Po powrocie do okna edytor proponuje wczytanie aktualnej wersji pliku zmienionego poza oknem (kursor pozostaje w tym samym miejscu). Gdy w oknie są niezapisane zmiany, domyślną odpowiedzią jest „Nie”, a pytanie pada tylko raz dla danej zmiany.
+
 ## [3.0.0.0]
 
 ### Zmienione (Changed)
+- **Licencja: GNU GPL v3.** Program jest odtąd wolnym oprogramowaniem z publicznym kodem źródłowym – licencja zgodna z używanymi bibliotekami PyQt6 i QScintilla (GPL v3). Poprzednia licencja niekomercyjna dotyczy tylko wersji mkPyEdek sprzed 3.0.0.0. Dodano pliki `LICENSE` (pełny tekst GPL v3), `Licencja.txt` (streszczenie po polsku, dodatkowe warunki dotyczące nazwy i ikony, pełny tekst) i `Licencje_zewnetrzne.txt` (licencje Qt, Jedi, parso, Pythona, PyInstallera); instalator kopiuje oba pliki licencji do folderu programu.
 - **Nowa nazwa programu: mkŻmij.** Dotychczasowy mkPyEdek nazywa się teraz mkŻmij (pasek tytułu, folder „mkŻmij” w menu Start; skrót na Pulpicie nazywa się krótko „Żmij”). Zmieniono nazwy plików: `mkZmij.py`, `mkZmij.exe`, instalator `Setup_Zmij.exe`, repozytorium `github.com/StaryDooh/mkZmij` (linki w menu „Odwiedź” prowadzą pod nowy adres).
 - **Aktualizacja z mkPyEdek:** instalator ma ten sam identyfikator aplikacji, więc aktualizuje dotychczasową instalację w jej folderze (`Program Files\mkPyEdek`) i usuwa stare skróty „mkPyEdek” oraz stary plik `mkPyEdek.exe`. Nowe instalacje trafiają do `Program Files\Zmij`. Stare foldery menu Start („mkPyEdek”, „Żmij”) są usuwane i zastępowane folderem „mkŻmij”.
 - **Folder ustawień:** `%USERPROFILE%\.mkZmij`. Przy pierwszym uruchomieniu ustawienia (motyw, lista ostatnich plików, wskazany interpreter) są automatycznie przenoszone z `.mkPyEdek`; stary folder pozostaje nietknięty.
